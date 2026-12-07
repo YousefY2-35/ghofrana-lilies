@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+from pathlib import Path
+p = Path("/mnt/data/flower_project")
+p.mkdir(exist_ok=True)
+html = r'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09070d">
+<title>A little bouquet for you</title>
+<style>
+:root{--pink:#f6a8cf;--rose:#d978aa;--cream:#fff0f6;--green:#78a987}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#09070d;color:#f8eaf1;font-family:Georgia,serif}
+body{overflow-x:hidden;background:radial-gradient(ellipse at 50% 42%,#241323 0,#100b16 42%,#07060b 78%)}
+main{min-height:100svh;display:grid;place-items:center;padding:30px 16px;position:relative;isolation:isolate}
+main:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background-image:radial-gradient(#fff 0.6px,transparent .7px);background-size:31px 31px;z-index:-1}
+.scene{width:min(100%,760px);text-align:center}
+.eyebrow{font:11px/1.5 ui-monospace,monospace;letter-spacing:.35em;text-transform:uppercase;color:#c38ba9;opacity:.8}
+h1{font-size:clamp(30px,7vw,54px);font-weight:400;letter-spacing:.02em;margin:12px 0 4px;color:#ffe7f2}
+.sub{font-size:15px;color:#c8a9ba;margin:0 0 8px}
+.stage{height:min(62vh,520px);min-height:340px;position:relative;margin:0 auto;display:grid;place-items:center}
+#ascii{position:absolute;inset:0;width:100%;height:100%;font:clamp(5px,1.25vw,9px)/1.05 monospace;white-space:pre;overflow:hidden;color:#f3b4d5;text-align:center;display:flex;align-items:center;justify-content:center;text-shadow:0 0 8px #ed8cbe;transition:opacity 1.6s ease}
+.bouquet{width:min(100%,560px);height:100%;position:absolute;inset:0;margin:auto;opacity:0;transform:translateY(18px) scale(.88);filter:drop-shadow(0 18px 24px #0009);transition:opacity 2s ease,transform 2.2s cubic-bezier(.2,.8,.2,1)}
+body.bloom #ascii{opacity:0}
+body.bloom .bouquet{opacity:1;transform:translateY(0) scale(1)}
+.flower{transform-box:fill-box;transform-origin:50% 90%;animation:sway 5s ease-in-out infinite alternate}
+.flower:nth-of-type(2){animation-delay:-1.7s}.flower:nth-of-type(3){animation-delay:-3s}.flower:nth-of-type(4){animation-delay:-.8s}.flower:nth-of-type(5){animation-delay:-2.4s}
+@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.petal{transform-box:fill-box;transform-origin:50% 100%;animation:open 2.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes open{from{transform:scale(.12) rotate(-9deg);opacity:.2}to{transform:scale(1) rotate(0);opacity:1}}
+.petal:nth-child(2){animation-delay:.12s}.petal:nth-child(3){animation-delay:.22s}.petal:nth-child(4){animation-delay:.32s}.petal:nth-child(5){animation-delay:.42s}.petal:nth-child(6){animation-delay:.52s}
+.message{font-size:clamp(17px,3.5vw,22px);line-height:1.65;color:#f0d6e3;max-width:540px;margin:0 auto;opacity:0;transform:translateY(10px);transition:opacity 1.4s ease,transform 1.4s ease}
+body.bloom .message{opacity:1;transform:translateY(0);transition-delay:1.5s}
+.message em{color:#ffb9d9;font-style:italic}
+button{margin-top:22px;border:1px solid #b77c9c;background:#1b101b;color:#f8dce9;padding:12px 20px;border-radius:30px;font:12px ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;cursor:pointer;transition:background .2s,transform .2s}
+button:hover{background:#382039;transform:translateY(-2px)}
+.note{font:10px ui-monospace,monospace;color:#8c7184;margin-top:17px;letter-spacing:.12em}
+.petalFill{fill:url(#petal);stroke:#f9c6df;stroke-opacity:.58;stroke-width:1.2}
+.leaf{fill:url(#leaf);stroke:#9ac6a0;stroke-opacity:.5;stroke-width:1}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="scene" aria-label="An animated bouquet of lilies">
+<div class="eyebrow">a small thing, made with care</div>
+<h1>For you</h1>
+<p class="sub">a bouquet that blooms just for a moment</p>
+<div class="stage">
+<div id="ascii" aria-hidden="true"></div>
+<svg class="bouquet" viewBox="0 0 560 500" role="img" aria-label="A bouquet of soft pink lilies">
+<defs>
+ <radialGradient id="petal" cx="48%" cy="28%" r="78%"><stop stop-color="#fff0f6"/><stop offset=".38" stop-color="#f5b2d1"/><stop offset=".78" stop-color="#d66eaa"/><stop offset="1" stop-color="#8d416f"/></radialGradient>
+ <linearGradient id="leaf" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#b6d8a9"/><stop offset=".5" stop-color="#568b69"/><stop offset="1" stop-color="#244d3c"/></linearGradient>
+ <linearGradient id="stem" x1="0" x2="1"><stop stop-color="#315c43"/><stop offset=".5" stop-color="#8cb78b"/><stop offset="1" stop-color="#294c3b"/></linearGradient>
+ <linearGradient id="wrap" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#e8c9d9"/><stop offset=".5" stop-color="#b98da8"/><stop offset="1" stop-color="#77536e"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="5"/></filter>
+ <g id="lily">
+  <g class="petal">
+   <path class="petalFill" d="M0 0 C-17 -30 -40 -72 -12 -113 C-3 -125 4 -122 9 -110 C27 -67 17 -30 0 0Z"/>
+   <path d="M0 -4 Q-2 -49 0 -111" stroke="#fff3f8" stroke-opacity=".55" fill="none" stroke-width="2"/>
+  </g>
+  <g class="petal" transform="rotate(60)">
+   <path class="petalFill" d="M0 0 C-17 -30 -40 -72 -12 -113 C-3 -125 4 -122 9 -110 C27 -67 17 -30 0 0Z"/>
+   <path d="M0 -4 Q-2 -49 0 -111" stroke="#fff3f8" stroke-opacity=".55" fill="none" stroke-width="2"/>
+  </g>
+  <g class="petal" transform="rotate(120)">
+   <path class="petalFill" d="M0 0 C-17 -30 -40 -72 -12 -113 C-3 -125 4 -122 9 -110 C27 -67 17 -30 0 0Z"/>
+  </g>
+  <g class="petal" transform="rotate(180)">
+   <path class="petalFill" d="M0 0 C-17 -30 -40 -72 -12 -113 C-3 -125 4 -122 9 -110 C27 -67 17 -30 0 0Z"/>
+  </g>
+  <g class="petal" transform="rotate(240)">
+   <path class="petalFill" d="M0 0 C-17 -30 -40 -72 -12 -113 C-3 -125 4 -122 9 -110 C27 -67 17 -30 0 0Z"/>
+  </g>
+  <g class="petal" transform="rotate(300)">
+   <path class="petalFill" d="M0 0 C-17 -30 -40 -72 -12 -113 C-3 -125 4 -122 9 -110 C27 -67 17 -30 0 0Z"/>
+  </g>
+  <circle r="12" fill="#d9a24b"/><circle r="5" fill="#fff0bb"/>
+  <g stroke="#e9b85e" stroke-width="2" stroke-linecap="round"><path d="M0 0L-7 -33 M0 0L8 -39 M0 0L22 -27 M0 0L-24 -25 M0 0L2 -45"/></g>
+  <g fill="#f8d58a"><circle cx="-7" cy="-33" r="3"/><circle cx="8" cy="-39" r="3"/><circle cx="22" cy="-27" r="3"/><circle cx="-24" cy="-25" r="3"/><circle cx="2" cy="-45" r="3"/></g>
+ </g>
+</defs>
+<!-- stems and leaves -->
+<g fill="none" stroke="url(#stem)" stroke-width="5" stroke-linecap="round">
+ <path d="M278 400 Q250 290 150 175"/><path d="M278 400 Q275 280 265 135"/><path d="M280 400 Q310 285 390 175"/><path d="M278 400 Q210 300 205 230"/><path d="M280 400 Q350 290 350 230"/>
+</g>
+<g>
+ <path class="leaf" d="M250 330 Q160 275 143 306 Q182 352 250 330Z"/><path class="leaf" d="M291 346 Q370 282 405 312 Q374 361 291 346Z"/>
+ <path class="leaf" d="M253 285 Q177 239 166 261 Q198 300 253 285Z"/><path class="leaf" d="M300 290 Q354 230 383 250 Q358 294 300 290Z"/>
+ <path class="leaf" d="M270 370 Q205 337 190 357 Q220 391 270 370Z"/><path class="leaf" d="M294 375 Q350 333 370 352 Q348 391 294 375Z"/>
+</g>
+<!-- lily heads -->
+<g class="flower" transform="translate(150 174) scale(.78)"><use href="#lily"/></g>
+<g class="flower" transform="translate(265 132) scale(.92)"><use href="#lily"/></g>
+<g class="flower" transform="translate(390 174) scale(.78)"><use href="#lily"/></g>
+<g class="flower" transform="translate(205 228) scale(.57)"><use href="#lily"/></g>
+<g class="flower" transform="translate(350 228) scale(.57)"><use href="#lily"/></g>
+<!-- bouquet paper -->
+<path d="M155 300 Q278 350 405 300 L350 462 Q280 490 210 462Z" fill="url(#wrap)" opacity=".92" stroke="#f0d6e5" stroke-opacity=".5"/>
+<path d="M155 300 Q278 360 405 300" fill="none" stroke="#fbe6f0" stroke-width="3" opacity=".7"/>
+<path d="M210 462 Q278 435 350 462" fill="none" stroke="#fbe6f0" stroke-opacity=".4" stroke-width="2"/>
+<path d="M220 390 Q278 410 340 390" stroke="#f8d9e7" stroke-width="12" fill="none" opacity=".75"/>
+<path d="M278 395 Q250 420 240 439 Q278 430 278 395 Q300 420 318 439 Q280 430 278 395Z" fill="#eab3ce" stroke="#fbe5ef" stroke-width="2"/>
+</svg>
+</div>
+<p class="message">Some flowers are given because words are difficult.<br>So here's a little bouquet, <em>just for you.</em></p>
+<button id="again" type="button">Let it bloom again</button>
+<div class="note">made of little details · just for you</div>
+</section>
+</main>
+<script>
+const art = [
+"                 .-''''-.                 ",
+"              .-'  .--.  '-.              ",
+"             /   .'    '.   \\             ",
+"             |  /  .--.  \\  |             ",
+"              \\  '.____.'  /              ",
+"               '-.____.-'                 ",
+"                    ||                    ",
+"           .--.     ||     .--.           ",
+"        .-'    '-.  ||  .-'    '-.        ",
+"       /  .--.    \\ || /    .--.  \\       ",
+"       \\  '--'    / || \\    '--'  /       ",
+"        '-.____.-'  ||  '-.____.-'        ",
+"                    ||                    ",
+"              __    ||    __              ",
+"          _.-'  '-._||_.-'  '-._          ",
+"         /   .--.   ||   .--.   \\         ",
+"         \\   '--'   ||   '--'   /         ",
+"          '-.____.-'||'-.____.-'          ",
+"                    ||                    ",
+"               ____/  \\____               ",
+"            .-'            '-.            ",
+"           /   .-""""-.       \\           ",
+"           \\   '-.__.-'       /           ",
+"            '-.___________.-'             ",
+"                 \\____/                   "
+].join("\n");
+const el=document.getElementById('ascii');
+el.textContent=art;
+setTimeout(()=>document.body.classList.add('bloom'),3600);
+document.getElementById('again').addEventListener('click',()=>{
+ document.body.classList.remove('bloom');
+ setTimeout(()=>document.body.classList.add('bloom'),3600);
+});
+</script>
+</body>
+</html>'''
+(p/"index.html").write_text(html, encoding="utf-8")
+print(p/"index.html", (p/"index.html").stat().st_size)
+</html>
