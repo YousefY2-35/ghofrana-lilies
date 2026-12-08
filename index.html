@@ -20,7 +20,7 @@ body{margin:0;width:100%;height:100%;min-height:100dvh;overscroll-behavior:none;
 .stage{position:relative;width:100vw;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at center,#17101d 0%,#08070d 58%,#030305 100%);border-radius:0;touch-action:manipulation}
 .stage canvas{position:absolute;display:block}
 #glow{inset:-5%;width:110%;height:110%;filter:blur(38px) saturate(1.45);mix-blend-mode:screen;opacity:.55;pointer-events:none}
-#gl{inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#gl{inset:0;width:100%;height:100%;pointer-events:none}
 .hud{position:absolute;left:0;right:0;bottom:0;padding:44px 12px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;
   background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,0));transition:opacity .5s;opacity:1}
 .hud.idle{opacity:0;pointer-events:none}
@@ -632,17 +632,19 @@ let T=0,playing=true,snd=false,lastNow=0,lastDraw=0,frame=0,idleTimer=0;
 const q=new URLSearchParams(location.search);
 if(q.has('t'))T=parseFloat(q.get('t'));
 if(q.get('pause')==='1')playing=false;
-if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches&&!q.has('t')){T=5+8;playing=false}
 function fit(){
   const aw=Math.max(1,window.innerWidth),ah=Math.max(1,window.innerHeight);
-  const scale=Math.min(aw/W,ah/H);
-  const w=Math.round(W*scale),h=Math.round(H*scale);
+  /* Cover the entire screen without distorting the 9:16 artwork.
+     On wide screens the portrait scene is enlarged and softly cropped
+     vertically; on phones it naturally fits the portrait viewport. */
+  const scale=Math.max(aw/W,ah/H);
+  const w=Math.ceil(W*scale),h=Math.ceil(H*scale);
   stage.style.width=aw+'px';stage.style.height=ah+'px';
   cv.style.width=w+'px';cv.style.height=h+'px';
   cv.style.left='50%';cv.style.top='50%';
   cv.style.transform='translate(-50%,-50%)';
-  glowCv.style.left='-5%';glowCv.style.top='-5%';
-  glowCv.style.width='110%';glowCv.style.height='110%';
+  glowCv.style.left='0';glowCv.style.top='0';
+  glowCv.style.width='100%';glowCv.style.height='100%';
 }
 addEventListener('resize',fit);document.addEventListener('fullscreenchange',()=>setTimeout(fit,50));fit();
 function wake(){hud.classList.remove('idle');hint.style.opacity=0;clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(playing)hud.classList.add('idle')},3200)}
