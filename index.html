@@ -580,18 +580,18 @@ function compose(T,k){
     const[g0,g1]=gazeAt(u,cy);
     let o=ease((u-.4)/3.2)*(1-.97*blinkAt(u,cy))*(1-g1/600);if(o<.02)o=.02;
     const z=Math.exp(Math.log(8)*ease((u-19)/7)),fire=ease((u-21)/4);
-    const pr=1+.05*Math.sin(u*.8)+.25*ease((u-17.5)/2),gain=1-ease((u-24)/2.2);
+    const pr=1+.045*Math.sin(u*.72)+.22*ease((u-17.5)/2.4),gain=1-ease((u-21.8)/4.0);
     if(gain>.002)drawEye(T,k,z,g0,g1,o,fire,pr,gain,a);
   }
-  if(u>24.3&&u<36.5){
-    const grow=ease((u-24.5)/5.5);let hs=.14+.86*grow;
+  if(u>22.4&&u<38){
+    const grow=ease((u-23.2)/5.8);let hs=.14+.86*grow;
     hs*=1+.035*pulse(u)*ease((u-30.3)/.5);
     hs*=1-.7*ease((u-33.5)/1.8);
-    drawHeart(T,k,hs,ease((u-24.3)/.8),ease((u-27.2)/3.5),1-ease((u-33.5)/.8),hs>.3);
+    drawHeart(T,k,hs,ease((u-22.4)/2.8),ease((u-26.2)/3.8),1-ease((u-34.0)/3.6),hs>.3);
   }
-  if(u>34){const a=sat((u-34)/2)*(1-sat((u-58)/3.5));if(a>.01)drawStars(T,a)}
-  if(u>33.3&&u<63.5)drawParticles(T,u,sat((u-33.3)/.5));
-  if(u>38){const a=sat((u-38)/2)*(1-sat((u-50.5)/1.5));if(a>.01)drawFloaters(T,u,a)}
+  if(u>33){const a=sat((u-33)/3.0)*(1-sat((u-58)/3.5));if(a>.01)drawStars(T,a)}
+  if(u>32.5&&u<63.5)drawParticles(T,u,sat((u-32.5)/2.8));
+  if(u>36.5){const a=sat((u-36.5)/3.2)*(1-sat((u-50.5)/1.8));if(a>.01)drawFloaters(T,u,a)}
 }
 
 /* ============================================================ sound */
@@ -685,7 +685,7 @@ function render(force){
 function loop(now){
   requestAnimationFrame(loop);
   const dt=Math.min(.1,(now-lastNow)/1000||0);lastNow=now;
-  if(playing)T+=dt*(64/90);
+  if(playing)T+=dt*(64/75);
   if(now-lastDraw<30)return;lastDraw=now;
   if(playing||frame<2)render();
 }
