@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap">
 <style>
-/* Responsive layout: preserve the artwork's 9:16 proportions, with a soft full-screen glow behind it. */
+/* Responsive layout: widescreen composition on landscape displays, original proportions on portrait displays. */
 :root{
   --bg:#030305;
   --fg:#ece9f4;
@@ -644,17 +644,35 @@ if(q.has('t'))T=parseFloat(q.get('t'));
 if(q.get('pause')==='1')playing=false;
 function fit(){
   const aw=Math.max(1,window.innerWidth),ah=Math.max(1,window.innerHeight);
-  const scale=Math.min(aw/W,ah/H);
-  const w=Math.round(W*scale),h=Math.round(H*scale);
+  const landscape=aw/ah>1.05;
   stage.style.width=aw+'px';stage.style.height=ah+'px';
-  /* Crisp portrait artwork: always completely visible, never stretched. */
-  cv.style.width=w+'px';cv.style.height=h+'px';
-  cv.style.left='50%';cv.style.top='50%';
-  cv.style.transform='translate(-50%,-50%)';
-  /* Blurred duplicate fills the entire laptop/tablet background. */
+
+  /*
+    Landscape displays use the full viewport so the artwork becomes a
+    widescreen composition instead of a narrow portrait strip. Portrait
+    displays keep the original proportions so the scene is not cropped.
+  */
+  if(landscape){
+    cv.style.width=aw+'px';
+    cv.style.height=ah+'px';
+    cv.style.left='0';
+    cv.style.top='0';
+    cv.style.transform='none';
+  }else{
+    const scale=Math.min(aw/W,ah/H);
+    cv.style.width=Math.round(W*scale)+'px';
+    cv.style.height=Math.round(H*scale)+'px';
+    cv.style.left='50%';
+    cv.style.top='50%';
+    cv.style.transform='translate(-50%,-50%)';
+  }
+
+  /* Ambient glow always fills the whole display behind the artwork. */
   glowCv.style.position='absolute';
-  glowCv.style.left='0';glowCv.style.top='0';
-  glowCv.style.width=aw+'px';glowCv.style.height=ah+'px';
+  glowCv.style.left='0';
+  glowCv.style.top='0';
+  glowCv.style.width=aw+'px';
+  glowCv.style.height=ah+'px';
 }
 addEventListener('resize',fit);document.addEventListener('fullscreenchange',()=>setTimeout(fit,50));fit();
 function wake(){hud.classList.remove('idle');hint.style.opacity=0;clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(playing)hud.classList.add('idle')},3200)}
@@ -686,7 +704,7 @@ function render(force){
 function loop(now){
   requestAnimationFrame(loop);
   const dt=Math.min(.1,(now-lastNow)/1000||0);lastNow=now;
-  if(playing)T+=dt*(64/60);
+  if(playing)T+=dt*(64/45);
   if(now-lastDraw<30)return;lastDraw=now;
   if(playing||frame<2)render();
 }
