@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE LITTLE WORLD OF G</title>
+<style>
+:root{--blush:#F5C9D5;--rose:#D98FA8;--cream:#FFF8F3;--white:#FFFDFB;--sage:#91A88D;--mauve:#A97C91;--lav:#E8DDF5;--ink:#4A3540;--soft:#7A5E6C}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--cream);color:var(--ink);overflow-x:hidden;line-height:1.55}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:600;color:var(--ink)}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+.scene{display:none;min-height:100vh;padding:76px 18px 48px;position:relative}
+.scene.active{display:block;animation:fadeIn .55s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes floatSlow{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes ripple{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.8);opacity:0}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 0 rgba(217,143,168,0)}50%{box-shadow:0 0 16px rgba(217,143,168,.65)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Top Nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:rgba(255,253,251,.9);backdrop-filter:blur(6px);border-bottom:1px solid var(--blush);overflow-x:auto}
+.nav-links{display:flex;gap:6px;flex-wrap:nowrap}
+.nav-btn{padding:6px 11px;border-radius:999px;font-size:.82rem;white-space:nowrap;background:var(--cream);border:1px solid var(--blush);transition:.2s}
+.nav-btn:hover,.nav-btn.on{background:var(--rose);color:var(--white);border-color:var(--rose)}
+.pill{padding:6px 11px;border-radius:999px;font-size:.78rem;background:var(--lav);white-space:nowrap}
+
+/* Opening */
+#opening{display:none;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 35%,var(--white),var(--cream) 55%,var(--blush));position:relative;overflow:hidden}
+#opening.active{display:flex}
+.open-box{max-width:460px;position:relative;z-index:2}
+.open-box h1{font-size:clamp(1.7rem,5vw,2.5rem);margin-top:12px}
+.open-box p{color:var(--soft);margin:8px 0 22px;font-style:italic}
+.enter-btn{padding:13px 32px;border-radius:999px;background:linear-gradient(135deg,var(--rose),var(--mauve));color:var(--white);font-weight:600;letter-spacing:.06em;box-shadow:0 8px 22px rgba(169,124,145,.35);transition:.25s}
+.enter-btn:hover{transform:translateY(-2px) scale(1.02)}
+.particle{position:absolute;border-radius:50%;background:var(--rose);opacity:.35;pointer-events:none;animation:floatSlow 6s ease-in-out infinite}
+
+/* Garden */
+.garden-wrap{max-width:920px;margin:0 auto}
+.garden-stage{position:relative;height:470px;border-radius:26px;overflow:hidden;background:linear-gradient(180deg,var(--lav) 0%,var(--cream) 36%,#DCEAD8 68%,var(--sage) 100%);box-shadow:0 14px 36px rgba(74,53,64,.12);border:2px solid var(--white)}
+.g-spot{position:absolute;transform:translate(-50%,-50%);min-width:46px;min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:999px;transition:.2s}
+.g-spot:hover{transform:translate(-50%,-50%) scale(1.12)}
+.egg-spot{opacity:.36;font-size:.95rem}
+.egg-spot:hover,.egg-spot.found{opacity:1;animation:glowPulse 2.4s infinite}
+.signboard{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:#9E765B;color:var(--white);padding:6px 14px;border-radius:10px;font-size:.8rem;box-shadow:0 4px 10px rgba(0,0,0,.15);border:2px solid #7C5840}
+.pond-ring{position:absolute;left:22%;top:66%;width:34px;height:14px;border:2px solid rgba(255,255,255,.7);border-radius:50%;animation:ripple 3s infinite;pointer-events:none}
+.toast{margin:14px auto 0;max-width:640px;min-height:48px;padding:12px 16px;border-radius:16px;background:var(--white);border:1px solid var(--blush);text-align:center;color:var(--ink);box-shadow:0 6px 18px rgba(74,53,64,.06)}
+
+/* Cards (Personality) */
+.section-head{text-align:center;max-width:640px;margin:0 auto 24px}
+.section-head p{color:var(--soft);margin-top:6px}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;max-width:980px;margin:0 auto}
+.p-card{background:var(--white);border:1.5px solid var(--blush);border-radius:20px;padding:18px;text-align:left;box-shadow:0 8px 20px rgba(74,53,64,.06);transition:.3s;display:flex;flex-direction:column;gap:10px}
+.p-card:hover{transform:translateY(-4px);border-color:var(--rose)}
+.p-card .msg{display:none;font-size:.92rem;color:var(--ink);padding-top:10px;border-top:1px dashed var(--blush);animation:fadeIn .35s ease}
+.p-card.open{background:linear-gradient(180deg,var(--white),var(--cream));border-color:var(--mauve)}
+.p-card.open .msg{display:block}
+.tag{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mauve);font-weight:700}
+
+/* Beach */
+.beach-box{max-width:920px;margin:0 auto;border-radius:26px;overflow:hidden;border:2px solid var(--white);box-shadow:0 14px 36px rgba(74,53,64,.12)}
+.beach-sky{height:270px;position:relative;background:linear-gradient(180deg,#F7C8D0 0%,#F9DEC9 52%,#FCEAC8 100%)}
+.sun{position:absolute;right:18%;bottom:12px;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle,#FFFDFB,#F6B29B);box-shadow:0 0 36px rgba(246,178,155,.85)}
+.star-dot{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--white);opacity:0;transition:opacity 1.5s ease}
+.beach-sea{height:95px;position:relative;overflow:hidden;background:linear-gradient(180deg,#9BC4D4,#7BA9BE)}
+.wave{position:absolute;left:-10%;right:-10%;height:26px;background:rgba(255,253,251,.42);border-radius:45%;animation:sway 4s ease-in-out infinite}
+.beach-sand{min-height:190px;background:linear-gradient(180deg,#F6DFBA,#E8C396);padding:20px;position:relative}
+.shore-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;margin-top:8px}
+.shell-btn{padding:10px 14px;border-radius:16px;background:var(--white);border:1.5px solid var(--blush);box-shadow:0 4px 12px rgba(74,53,64,.08);transition:.2s}
+.shell-btn:hover{transform:translateY(-3px)}
+
+/* Library */
+.notes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;max-width:920px;margin:0 auto}
+.note-item{background:var(--white);border:1.5px solid var(--blush);border-radius:18px;padding:16px 12px;text-align:center;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:.25s}
+.note-item:hover{transform:translateY(-3px);border-color:var(--rose)}
+.note-item.found{background:var(--lav);border-color:var(--mauve)}
+.note-modal{display:none;position:fixed;inset:0;z-index:80;background:rgba(74,53,64,.42);align-items:center;justify-content:center;padding:20px}
+.note-modal.open{display:flex}
+.note-card{max-width:420px;width:100%;background:var(--white);border-radius:22px;padding:24px;text-align:center;border:2px solid var(--blush);box-shadow:0 18px 40px rgba(0,0,0,.18)}
+
+/* Star Game */
+.game-arena{max-width:820px;margin:0 auto;height:400px;position:relative;border-radius:24px;background:radial-gradient(circle at top,#2D2442,#1B162B);overflow:hidden;border:2px solid var(--lav)}
+.game-hud{display:flex;justify-content:space-between;align-items:center;max-width:820px;margin:0 auto 12px;gap:10px;flex-wrap:wrap}
+.star-target{position:absolute;width:52px;height:52px;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);animation:floatSlow 2.6s ease-in-out infinite}
+.reward-banner{display:none;max-width:680px;margin:16px auto 0;padding:18px;border-radius:20px;background:var(--white);border:2px solid var(--rose);text-align:center}
+.reward-banner.show{display:block;animation:fadeIn .45s ease}
+
+/* Greenhouse */
+.gh-box{max-width:840px;margin:0 auto;border-radius:26px;padding:24px;background:linear-gradient(180deg,rgba(232,221,245,.55),rgba(145,168,141,.28));border:2px solid var(--sage);box-shadow:0 14px 32px rgba(74,53,64,.1)}
+.gh-table{margin-top:18px;background:var(--white);border-radius:20px;padding:20px;border:1.5px solid var(--blush)}
+.book-msg{margin-top:14px;padding:16px;border-radius:16px;background:var(--cream);white-space:pre-line;font-size:.96rem;min-height:90px}
+
+/* Bouquet & Dedication */
+.bouquet-wrap{max-width:740px;margin:0 auto;text-align:center;background:var(--white);border-radius:28px;padding:26px 20px;border:2px solid var(--blush);box-shadow:0 16px 38px rgba(74,53,64,.1)}
+.dedication{max-width:600px;margin:20px auto 0;text-align:left;white-space:pre-line;background:var(--cream);padding:22px;border-radius:20px;border:1px solid var(--blush);font-size:.96rem}
+.replay-btn{margin-top:20px;padding:11px 26px;border-radius:999px;background:var(--sage);color:var(--white);font-weight:600}
+</style>
+</head>
+<body>
+
+<div id="opening" class="active">
+  <div id="particles"></div>
+  <div class="open-box">
+    <svg id="openLily" width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+      <g transform="translate(60,64)">
+        <path d="M0 0 C-24 -28,-38 -10,-12 8 Z" fill="#F5C9D5" stroke="#D98FA8"/>
+        <path d="M0 0 C24 -28,38 -10,12 8 Z" fill="#F5C9D5" stroke="#D98FA8"/>
+        <path d="M0 0 C-22 14,-24 34,0 24 Z" fill="#FFFDFB" stroke="#D98FA8"/>
+        <path d="M0 0 C22 14,24 34,0 24 Z" fill="#FFFDFB" stroke="#D98FA8"/>
+        <path d="M0 -34 C-14 -14,-14 10,0 16 C14 10,14 -14,0 -34 Z" fill="#D98FA8"/>
+        <circle cx="0" cy="-2" r="5" fill="#F6C86A"/>
+      </g>
+    </svg>
+    <h1>Welcome to your little world, G.</h1>
+    <p>a tiny place made especially for you</p>
+    <button class="enter-btn" id="enterBtn">ENTER</button>
+  </div>
+</div>
+
+<nav class="nav" id="mainNav" style="display:none" aria-label="Main navigation">
+  <div class="nav-links">
+    <button class="nav-btn on" data-go="garden">Garden</button>
+    <button class="nav-btn" data-go="personality">Personality</button>
+    <button class="nav-btn" data-go="beach">Beach</button>
+    <button class="nav-btn" data-go="library">Notes</button>
+    <button class="nav-btn" data-go="stars">7 Stars</button>
+    <button class="nav-btn" data-go="greenhouse">Greenhouse</button>
+    <button class="nav-btn" data-go="bouquet">Bouquet</button>
+  </div>
+  <div style="display:flex;gap:6px;align-items:center">
+    <span class="pill" id="progPill">Discovered: 0</span>
+    <button class="pill" id="soundBtn" aria-pressed="false">Sound: Off</button>
+  </div>
+</nav>
+
+<section id="garden" class="scene">
+  <div class="garden-wrap">
+    <div class="section-head">
+      <h2>The Main Garden</h2>
+      <p>Tap lilies, butterflies, mushrooms, the pond, the beach path, or the hidden greenhouse.</p>
+    </div>
+    <div class="garden-stage" id="gardenStage">
+      <svg viewBox="0 0 900 470" width="100%" height="100%" style="position:absolute;inset:0;pointer-events:none">
+        <path d="M450 470 Q420 340 520 270 T370 150 T470 60" fill="none" stroke="#EFE4D6" stroke-width="42" stroke-linecap="round"/>
+        <ellipse cx="215" cy="315" rx="95" ry="44" fill="#9AC4D8" stroke="#7BA4B8" stroke-width="3"/>
+        <g style="transform-origin:170px 210px;animation:sway 5s ease-in-out infinite">
+          <path d="M170 210 C145 175,165 150,170 185 C175 150,195 175,170 210" fill="#F5C9D5" stroke="#D98FA8"/>
+          <circle cx="170" cy="184" r="5" fill="#F6C86A"/>
+        </g>
+        <g style="transform-origin:670px 240px;animation:sway 6s ease-in-out infinite">
+          <path d="M670 240 C642 202,664 176,670 212 C676 176,698 202,670 240" fill="#F5C9D5" stroke="#D98FA8"/>
+          <circle cx="670" cy="212" r="5" fill="#F6C86A"/>
+        </g>
+        <circle cx="120" cy="380" r="14" fill="#FFFDFB" stroke="#D98FA8"/>
+        <circle cx="120" cy="374" r="10" fill="#F5C9D5"/>
+        <circle cx="760" cy="350" r="12" fill="#FFFDFB" stroke="#D98FA8"/>
+        <rect x="780" y="95" width="82" height="58" rx="8" fill="#FFFDFB" stroke="#91A88D" stroke-width="3"/>
+        <polygon points="774,98 821,64 868,98" fill="#D98FA8"/>
+      </svg>
+      <div class="pond-ring"></div>
+      <div class="signboard">Little World of G</div>
+      <button class="g-spot" style="left:19%;top:45%" data-tip="Pink lily swaying by the path — just like your calm little moments.">🌸</button>
+      <button class="g-spot" style="left:56%;top:54%" data-tip="A pastel butterfly fluttering past — playful, quick, and impossible to miss.">🦋</button>
+      <button class="g-spot" style="left:14%;top:80%" data-tip="Tiny spotted mushrooms — cute, quiet, and full of character.">🍄</button>
+      <button class="g-spot" style="left:24%;top:67%" data-tip="Ripples on the little pond — peaceful and clear.">💧</button>
+      <button class="g-spot egg-spot" style="left:49%;top:84%" data-egg="1" aria-label="Hidden garden charm 1">✨</button>
+      <button class="g-spot egg-spot" style="left:69%;top:38%" data-egg="2" aria-label="Hidden garden charm 2">🍀</button>
+      <button class="g-spot egg-spot" style="left:36%;top:22%" data-egg="3" aria-label="Hidden garden charm 3">🌙</button>
+      <button class="g-spot" style="left:91%;top:76%" data-tip="The Beach Corner path calls — sunset and waves ahead!" data-go="beach">🏖️</button>
+      <button class="g-spot" style="left:91%;top:26%" data-tip="You spotted the Secret Greenhouse! Step inside?" data-go="greenhouse">🌿</button>
+    </div>
+    <div class="toast" id="gardenToast">Click any spot in the garden to discover a little surprise.</div>
+  </div>
+</section>
+
+<section id="personality" class="scene">
+  <div class="section-head">
+    <h2>Little things that make you, YOU.</h2>
+    <p>Tap each card to unfold a note celebrating Ghofrana.</p>
+  </div>
+  <div class="cards-grid" id="cardsGrid"></div>
+</section>
+
+<section id="beach" class="scene">
+  <div class="beach-box">
+    <div class="beach-sky" id="beachSky">
+      <div class="sun"></div>
+    </div>
+    <div class="beach-sea">
+      <div class="wave" style="top:12px"></div>
+      <div class="wave" style="top:44px;animation-delay:1.4s"></div>
+    </div>
+    <div class="beach-sand">
+      <div style="text-align:center">
+        <h3>The Beach Corner</h3>
+        <p style="color:var(--soft);font-size:.9rem">Pastel sunset, gentle waves, a tiny sandcastle, seashells, and a message bottle.</p>
+      </div>
+      <div class="shore-row">
+        <button class="shell-btn" data-beach="castle">🏰 Tiny Sandcastle</button>
+        <button class="shell-btn" data-beach="s1">🐚 Pink Scallop</button>
+        <button class="shell-btn" data-beach="s2">🐚 Spiral Shell</button>
+        <button class="shell-btn" data-beach="bottle">🍾 Message Bottle</button>
+      </div>
+      <div class="toast" id="beachToast">Tap a seashell, the sandcastle, or the floating glass bottle.</div>
+    </div>
+  </div>
+</section>
+
+<section id="library" class="scene">
+  <div class="section-head">
+    <h2>Things you deserve to hear more often.</h2>
+    <p>Fifteen hidden notes tucked inside envelopes, stars, buds, gifts, and shells.</p>
+  </div>
+  <div class="notes-grid" id="notesGrid"></div>
+  <div class="note-modal" id="noteModal" role="dialog" aria-modal="true">
+    <div class="note-card">
+      <p id="noteText" style="font-size:1.05rem;margin-bottom:18px"></p>
+      <button class="enter-btn" id="closeNoteBtn" style="padding:9px 22px">Close</button>
+    </div>
+  </div>
+</section>
+
+<section id="stars" class="scene">
+  <div class="section-head">
+    <h2>Collect Seven Stars</h2>
+    <p>Tap all seven glowing stars across the night sky.</p>
+  </div>
+  <div class="game-hud">
+    <span class="pill" id="starCounter">Stars: 0 / 7</span>
+    <button class="nav-btn" id="replayStarsBtn">Replay</button>
+  </div>
+  <div class="game-arena" id="starArena"></div>
+  <div class="reward-banner" id="starReward">
+    <p>Seven stars collected! Unfortunately, there aren't enough stars in this entire universe to represent all the lovely little things about you.</p>
+  </div>
+</section>
+
+<section id="greenhouse" class="scene">
+  <div class="gh-box">
+    <h2>The Secret Greenhouse</h2>
+    <p style="color:var(--soft);margin-top:6px">Glass ceiling overhead, hanging lilies, glowing plants, floating petals, and a wooden bench.</p>
+    <div class="gh-table">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <button class="enter-btn" id="openBookBtn" style="padding:10px 22px">📖 Open the Little Book</button>
+        <button class="nav-btn" id="skipBookBtn">Skip typewriter</button>
+      </div>
+      <div class="book-msg" id="bookMsg">Tap "Open the Little Book" to read the note waiting on the table.</div>
+    </div>
+  </div>
+</section>
+
+<section id="bouquet" class="scene">
+  <div class="bouquet-wrap">
+    <h2>A Bouquet of Pink Lilies</h2>
+    <svg id="bouquetSvg" viewBox="0 0 360 320" width="290" height="260" style="margin:12px auto;display:block" aria-label="Bouquet of pink lilies">
+      <g class="stems" stroke="#6E8E6B" stroke-width="5" stroke-linecap="round" fill="none" opacity="0">
+        <path d="M180 245 Q130 175 105 110"/>
+        <path d="M180 245 Q180 165 180 85"/>
+        <path d="M180 245 Q230 175 255 112"/>
+      </g>
+      <g class="leaves" fill="#91A88D" opacity="0">
+        <ellipse cx="132" cy="185" rx="26" ry="9" transform="rotate(-28 132 185)"/>
+        <ellipse cx="228" cy="185" rx="26" ry="9" transform="rotate(28 228 185)"/>
+      </g>
+      <g class="l1" transform="translate(105,105)" opacity="0">
+        <ellipse cx="-14" cy="-6" rx="18" ry="9" transform="rotate(-25 -14 -6)" fill="#F5C9D5" stroke="#D98FA8"/>
+        <ellipse cx="14" cy="-6" rx="18" ry="9" transform="rotate(25 14 -6)" fill="#F5C9D5" stroke="#D98FA8"/>
+        <ellipse cx="0" cy="-16" rx="10" ry="18" fill="#FFFDFB" stroke="#D98FA8"/>
+        <circle cx="0" cy="-4" r="5" fill="#F6C86A"/>
+      </g>
+      <g class="l2" transform="translate(180,82)" opacity="0">
+        <ellipse cx="-17" cy="-6" rx="22" ry="10" transform="rotate(-22 -17 -6)" fill="#F5C9D5" stroke="#D98FA8"/>
+        <ellipse cx="17" cy="-6" rx="22" ry="10" transform="rotate(22 17 -6)" fill="#F5C9D5" stroke="#D98FA8"/>
+        <ellipse cx="0" cy="-20" rx="11" ry="21" fill="#FFFDFB" stroke="#D98FA8"/>
+        <circle cx="0" cy="-4" r="6" fill="#F6C86A"/>
+      </g>
+      <g class="l3" transform="translate(255,108)" opacity="0">
+        <ellipse cx="-14" cy="-6" rx="18" ry="9" transform="rotate(-25 -14 -6)" fill="#F5C9D5" stroke="#D98FA8"/>
+        <ellipse cx="14" cy="-6" rx="18" ry="9" transform="rotate(25 14 -6)" fill="#F5C9D5" stroke="#D98FA8"/>
+        <ellipse cx="0" cy="-16" rx="10" ry="18" fill="#FFFDFB" stroke="#D98FA8"/>
+        <circle cx="0" cy="-4" r="5" fill="#F6C86A"/>
+      </g>
+      <polygon points="120,210 240,210 212,300 148,300" fill="#FFFDFB" stroke="#D98FA8" stroke-width="2"/>
+      <path d="M150 236 Q180 248 210 236" fill="none" stroke="#D98FA8" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+    <div class="dedication" id="dedicationBox">Dear G,
+
+I hope you know how lovely it is that you're you.
+
+The way you laugh when you're nervous, the way you get shy, the way you smile, your little attitude, your nerdy moments, your love for the beach and all those tiny details you probably never think twice about.
+
+I hope life gives you endless reasons to smile.
+
+I hope you experience beautiful places, peaceful mornings, unforgettable sunsets, spontaneous adventures and all the little things your heart wishes for.
+
+And whenever you think you haven't done enough to deserve something nice, remember this little world.
+
+You don't need to earn appreciation.
+
+You deserve to be celebrated simply because you're Ghofrana.
+
+Never lose the little things that make you YOU.
+
+Your twin ♡
+
+Made with care, especially for Ghofrana.</div>
+    <button class="replay-btn" id="revisitBtn">Revisit the Garden</button>
+  </div>
+</section>
+
+<script>
+const PERSONALITY=[
+  ["Card 1 · Her Laugh","The way you laugh when you're nervous is genuinely one of the cutest little things about you. I wonder if you realise how much personality that one tiny habit carries."],
+  ["Card 2 · Her Shy Side","Your shy little moments deserve their own appreciation award. You probably don't even notice how endearing they are."],
+  ["Card 3 · Her Smile","Your smile deserves its own appreciation page. Some things really should be celebrated more often."],
+  ["Card 4 · Her Personality","You have this way of making even the smallest things feel memorable. There's something about the way you are that makes you unmistakably you."],
+  ["Card 5 · Her Nerdy Side","Your nerdy side is an essential part of the Ghofrana experience. Absolutely non-negotiable."],
+  ["Card 6 · Her Attitude","YES, you have an attitude. We have reviewed the evidence and unfortunately it is part of your charm."],
+  ["Card 7 · Her Love for the Beach","You and the beach just make sense. Give you the ocean, a pretty sunset and some peace and that's already a perfect little world."],
+  ["Card 8 · Her Little Quirks","It's the tiny things. Your expressions, reactions, random comments and little habits. Those are the details that make someone unforgettable."]
+];
+const NOTES=[
+  "You are genuinely so easy to appreciate.","You make ordinary conversations feel special.",
+  "Your little quirks are part of what makes you wonderful.","You deserve nice things on ordinary days too.",
+  "Your smile deserves unlimited appreciation.","I hope you never feel like you need to change who you are.",
+  "Your personality deserves its own little fan club.","You are allowed to have bad days and still deserve good things.",
+  "Never underestimate how lovely your presence can be.","You deserve kindness without having to earn it.",
+  "Your nervous little laughs are permanently iconic.","You are much more interesting than you give yourself credit for.",
+  "The world could use more people who are unapologetically themselves.","Please never lose those little things that make you G.",
+  "Being yourself is already enough."
+];
+const BOOK_TEXT=`Can I tell you something?
+
+You keep saying you haven't done anything to deserve something like this.
+
+But you don't have to.
+
+You don't need to constantly make people happy, achieve something impressive or prove that you're worth appreciating.
+
+You deserve nice things on ordinary days too.
+
+Even on days when you're quiet, shy, nervous, stubborn or simply being your usual self.
+
+Your little habits, your laughter, your personality and all those tiny details are worth celebrating.
+
+Never think that being yourself is somehow not enough.`;
+
+const discovered=new Set();
+const eggsFound=new Set();
+const EGG_MSGS={
+  "1":"Secret 1/3 (Garden Sparkle): Even tiny unseen details count — like the way you notice little things nobody else catches.",
+  "2":"Secret 2/3 (Lucky Clover): A secret little charm tucked in the grass just because your usual self is already enough.",
+  "3":"Secret 3/3 (Daylight Moon): All 3 hidden garden charms found! Unlocked bonus note: your nervous little laughs and quiet quirks are genuinely iconic."
+};
+let soundOn=false,audioCtx=null;
+function chime(freq=587.33){
+  if(!soundOn)return;
+  audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type="sine";o.frequency.value=freq;
+  g.gain.setValueAtTime(.05,audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.35);
+  o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.35);
+}
+function mark(key){discovered.add(key);document.getElementById("progPill").textContent=`Discovered: ${discovered.size}`}
+function goScene(id){
+  chime(659.25);
+  document.getElementById("opening").classList.remove("active");
+  document.getElementById("mainNav").style.display="flex";
+  document.querySelectorAll(".scene").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("on",b.dataset.go===id));
+  if(id==="beach")revealStars();
+  if(id==="stars")initStarsGame();
+  if(id==="bouquet")animateBouquet();
+}
+
+// Particles
+const pBox=document.getElementById("particles");
+for(let i=0;i<14;i++){
+  const d=document.createElement("span");
+  d.className="particle";
+  const sz=5+(i%5)*2;
+  d.style.cssText=`width:${sz}px;height:${sz}px;left:${(i*7.3)%96}%;top:${(i*13)%90}%;animation-delay:${i*.4}s`;
+  pBox.appendChild(d);
+}
+document.getElementById("enterBtn").addEventListener("click",()=>{mark("enter");goScene("garden")});
+document.querySelectorAll("[data-go]").forEach(el=>el.addEventListener("click",()=>goScene(el.dataset.go)));
+document.getElementById("soundBtn").addEventListener("click",e=>{
+  soundOn=!soundOn;
+  e.target.textContent=`Sound: ${soundOn?"On":"Off"}`;
+  e.target.setAttribute("aria-pressed",String(soundOn));
+  if(soundOn)chime(784);
+});
+
+// Garden + Hidden Easter Egg Charms
+document.querySelectorAll("#garden .g-spot").forEach((b,idx)=>{
+  b.addEventListener("click",()=>{
+    const eggId=b.dataset.egg;
+    if(eggId){
+      eggsFound.add(eggId);
+      b.classList.add("found");
+      chime(740+Number(eggId)*80);
+      mark("egg"+eggId);
+      document.getElementById("gardenToast").textContent=EGG_MSGS[eggId];
+      return;
+    }
+    chime(520+idx*45);mark("g"+idx);
+    document.getElementById("gardenToast").textContent=b.dataset.tip;
+  });
+});
+
+// Personality
+const cGrid=document.getElementById("cardsGrid");
+PERSONALITY.forEach(([title,msg],i)=>{
+  const btn=document.createElement("button");
+  btn.className="p-card";
+  btn.innerHTML=`<span class="tag">Card ${i+1}</span><h3>${title.split("·")[1].trim()}</h3><span style="font-size:.8rem;color:var(--soft)">Tap to open</span><p class="msg">${msg}</p>`;
+  btn.addEventListener("click",()=>{btn.classList.toggle("open");chime(500+i*35);mark("c"+i)});
+  cGrid.appendChild(btn);
+});
+
+// Beach
+const bSky=document.getElementById("beachSky");
+for(let i=0;i<14;i++){
+  const st=document.createElement("span");
+  st.className="star-dot";
+  st.style.cssText=`left:${8+(i*6.5)%84}%;top:${8+(i*9)%42}%`;
+  bSky.appendChild(st);
+}
+function revealStars(){bSky.querySelectorAll(".star-dot").forEach((s,i)=>setTimeout(()=>s.style.opacity="0.85",250+i*120))}
+const BEACH_TEXT={
+  castle:"A tiny sandcastle built for calm afternoons and easy laughs.",
+  s1:"Pink scallop shell — soft, bright, and effortlessly charming.",
+  s2:"Spiral shell — little details that stay with you.",
+  bottle:"Hope you always find little moments that make you happy, beautiful sunsets to admire and peaceful places where you can simply be yourself."
+};
+document.querySelectorAll("[data-beach]").forEach(b=>b.addEventListener("click",()=>{
+  chime(620);mark("b"+b.dataset.beach);
+  document.getElementById("beachToast").textContent=BEACH_TEXT[b.dataset.beach];
+}));
+
+// Notes Library
+const nGrid=document.getElementById("notesGrid");
+const icons=["✉️","⭐","🌱","🎁","🐚"];
+NOTES.forEach((txt,i)=>{
+  const el=document.createElement("button");
+  el.className="note-item";
+  el.innerHTML=`<span style="font-size:1.5rem">${icons[i%icons.length]}</span><span style="font-size:.82rem">Note #${i+1}</span>`;
+  el.addEventListener("click",()=>{
+    chime(680);mark("n"+i);el.classList.add("found");
+    document.getElementById("noteText").textContent=txt;
+    document.getElementById("noteModal").classList.add("open");
+  });
+  nGrid.appendChild(el);
+});
+document.getElementById("closeNoteBtn").addEventListener("click",()=>document.getElementById("noteModal").classList.remove("open"));
+
+// 7 Stars Game
+const arena=document.getElementById("starArena");
+let caught=0;
+function initStarsGame(){
+  caught=0;
+  arena.innerHTML="";
+  document.getElementById("starCounter").textContent="Stars: 0 / 7";
+  document.getElementById("starReward").classList.remove("show");
+  const spots=[[16,24],[45,18],[78,24],[26,64],[54,48],[82,66],[62,82]];
+  spots.forEach(([x,y],i)=>{
+    const btn=document.createElement("button");
+    btn.className="star-target";
+    btn.style.left=x+"%";btn.style.top=y+"%";
+    btn.setAttribute("aria-label","Collect star "+(i+1));
+    btn.innerHTML=`<svg width="34" height="34" viewBox="0 0 24 24"><polygon fill="#FFE28A" points="12,2 15,9 22,9.5 16.5,14 18.2,21 12,17.2 5.8,21 7.5,14 2,9.5 9,9"/></svg>`;
+    btn.addEventListener("click",()=>{
+      if(btn.dataset.done)return;
+      btn.dataset.done="1";btn.style.opacity="0";btn.style.transform="translate(-50%,-50%) scale(1.4)";
+      caught++;chime(560+caught*50);mark("st"+i);
+      document.getElementById("starCounter").textContent=`Stars: ${caught} / 7`;
+      if(caught===7)document.getElementById("starReward").classList.add("show");
+    });
+    arena.appendChild(btn);
+  });
+}
+document.getElementById("replayStarsBtn").addEventListener("click",initStarsGame);
+
+// Greenhouse Book
+let timer=null;
+function stopType(){if(timer){clearInterval(timer);timer=null}}
+document.getElementById("openBookBtn").addEventListener("click",()=>{
+  stopType();chime(600);mark("book");
+  const out=document.getElementById("bookMsg");out.textContent="";
+  let idx=0;
+  timer=setInterval(()=>{
+    out.textContent+=BOOK_TEXT[idx++];
+    if(idx>=BOOK_TEXT.length)stopType();
+  },26);
+});
+document.getElementById("skipBookBtn").addEventListener("click",()=>{
+  stopType();mark("book");
+  document.getElementById("bookMsg").textContent=BOOK_TEXT;
+});
+
+// Bouquet
+function animateBouquet(){
+  const bSvg=document.getElementById("bouquetSvg");
+  [".stems",".leaves",".l1",".l2",".l3"].forEach((sel,idx)=>{
+    const el=bSvg.querySelector(sel);
+    el.style.transition="opacity .6s ease";el.style.opacity="0";
+    setTimeout(()=>el.style.opacity="1",200+idx*350);
+  });
+}
+document.getElementById("revisitBtn").addEventListener("click",()=>goScene("garden"));
+</script>
+</body>
+</html>
